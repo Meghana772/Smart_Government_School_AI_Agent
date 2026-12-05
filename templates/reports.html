@@ -1,0 +1,4 @@
+{% extends "base.html" %}{% block title %}Reports & Action Plans{% endblock %}{% block c %}
+<div class="grid g2">{% for k,t in [("recommendations","AI decision summary & action recommendations"),("schools","School development assessment"),("infrastructure","Infrastructure analysis"),("performance","Student performance analysis"),("teachers","Teacher requirement analysis")] %}
+<div class="card"><h3>{{t}}</h3><a class="btn t" style="text-decoration:none" href="/api/report/{{k}}.pdf">⬇ PDF</a> <a class="btn g" style="text-decoration:none" href="/api/report/{{k}}.csv">⬇ CSV</a></div>{% endfor %}</div>
+<p><small class="x">Budget allocation recommendations are in the AI summary; sample data and illustrative costs.</small></p>{% endblock %}

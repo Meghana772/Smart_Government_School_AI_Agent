@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block title %}Smart Budget Planner{% endblock %}{% block c %}
+<div class="card"><div class="bar"><input id="tot" type="number" placeholder="Total available budget (Rs)" value="5000000"><button class="btn t" onclick="plan()">Recommend allocation</button></div>
+<div class="grid k4" id="s"></div></div><div class="card"><h3>Proposed allocation (edit amounts, then approve)</h3><div id="a"><div class="empty">Enter a budget and click Recommend</div></div><p><button class="btn" onclick="approve()" id="ap" disabled>Approve allocation</button></p></div>
+<div class="card"><h3>Projects not funded</h3><div id="u"></div></div>{% endblock %}
+{% block js %}<script>let D=null;
+function sum(){let s=0;document.querySelectorAll(".amt").forEach(i=>s+=+i.value||0);$("#used").textContent=inr(s);$("#used").style.color=s>D.total?"#dc2626":"inherit"}
+async function plan(){D=await api("/api/budget",{method:"POST",body:{total:$("#tot").value}});
+$("#s").innerHTML=[["Available",D.total],["Allocated",D.allocated],["Remaining",D.remaining]].map(x=>`<div class="card kpi"><div><b>${inr(x[1])}</b><span>${x[0]}</span></div></div>`).join("")+`<div class="card kpi"><div><b id="used"></b><span>Current edited total</span></div></div>`;
+$("#a").innerHTML=`<div class="tw"><table><tr><th>#</th><th>School</th><th>Project</th><th>Priority</th><th>Est. cost</th><th>Allocate</th><th>Why</th></tr>${D.funded.map((f,i)=>`<tr><td>${i+1}</td><td>${f.school}</td><td>${f.problem}</td><td>${lv(f.level)} ${f.priority_score}</td><td>${inr(f.cost)}</td><td><input class="amt" data-id="${f.id}" type="number" value="${f.cost}" oninput="sum()"></td><td><small class="x">${f.why}</small></td></tr>`).join("")||'<tr><td colspan=7 class="empty">Nothing fundable</td></tr>'}</table></div>`;
+table("#u",["school","problem","level","cost","why"],D.unfunded,{level:lv,cost:inr});sum();$("#ap").disabled=!D.funded.length}
+async function approve(){const items=[...document.querySelectorAll(".amt")].map(i=>({id:i.dataset.id,amount:i.value}));
+const r=await api("/api/budget/approve",{method:"POST",body:{total:D.total,items}});toast(`Approved ${r.approved} projects (${inr(r.spent)}). Recorded only — no real spending executed.`)}</script>{% endblock %}

@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% block title %}AI Decision Center{% endblock %}{% block c %}
+<div class="card"><p>Agent workflow: <b>Perception → Data Analysis → Problem Identification → Decision Making → Recommendation → Feedback (admin approval)</b>. Deterministic: same data gives the same result. Costs are illustrative, not official.</p>
+<button class="btn t big" id="run">RUN AI ANALYSIS</button> <span id="st"></span></div>
+<div class="card"><h3>Ranked recommendations</h3><div class="bar"><select id="lf"><option value="">All levels</option><option>Critical</option><option>High</option><option>Medium</option><option>Low</option></select></div><div id="t"></div></div>
+<div class="card"><h3>Decision history</h3><div id="h"></div></div>
+{% endblock %}{% block js %}<script>let R=[];
+function show(){const f=$("#lf").value;recRows("#t",R.filter(r=>!f||r.level==f))}
+async function load(){R=await api("/api/recommendations");show();const h=await api("/api/history");table("#h",["ts","schools","problems","critical","note"],h)}
+$("#lf").onchange=show;
+$("#run").onclick=async()=>{const b=$("#run");b.innerHTML='<span class="spin"></span> Analysing…';b.disabled=true;
+ try{const r=await api("/api/run",{method:"POST"});toast(`Analysis complete: ${r.total} problems, ${r.critical} critical`);await load()}finally{b.textContent="RUN AI ANALYSIS";b.disabled=false}};load();</script>{% endblock %}

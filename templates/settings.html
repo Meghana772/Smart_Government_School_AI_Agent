@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% block title %}Settings{% endblock %}{% block c %}
+<div class="grid g2"><div class="card"><h3>Application</h3><p><b>SMART SCHOOL AI</b> v1.0<br>Intelligent Decisions. Better Schools. Brighter Futures.</p><p>User: Administrator (Education Department) — demo profile</p></div>
+<div class="card"><h3>Database status</h3><div id="db">Checking…</div></div>
+<div class="card"><h3>Data management</h3><button class="btn r" onclick="rst()">Reset to sample data</button></div></div>{% endblock %}
+{% block js %}<script>async function ld(){const s=await api("/api/settings");$("#db").innerHTML=`✅ SQLite connected<br>Schools: ${s.schools} • Recommendations: ${s.recs} • AI runs: ${s.history}`}
+async function rst(){if(!confirm("This erases all data and restores sample records. Continue?"))return;await api("/api/reset",{method:"POST"});toast("Sample data restored");ld()}ld()</script>{% endblock %}

@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% block title %}School Assessment{% endblock %}{% block c %}
+<div class="card"><div class="bar"><button class="btn t" onclick="edit()">+ Add school</button><select id="df"><option value="">All districts</option></select>
+<a class="btn g" style="text-decoration:none" href="/api/schools/export">⬇ Export CSV</a><label class="btn g">⬆ Import CSV<input type="file" id="imp" accept=".csv" hidden></label></div><div id="t"></div></div>
+<div class="modal" id="m"><div class="mb"><h3 id="mt">School</h3><div class="f" id="fm"></div><p><button class="btn t" onclick="save()">Save</button> <button class="btn g" onclick="$('#m').classList.remove('on')">Cancel</button></p></div></div>
+{% endblock %}{% block js %}<script>
+const F=[["code","School ID","text"],["name","School name","text"],["district","District","text"],["students","Students","number"],["teachers","Teachers","number"],["classrooms","Classrooms","number"],["damaged_pct","Damaged classrooms %","number"],["attendance","Attendance %","number"],["performance","Avg performance %","number"],["budget","Annual budget (Rs)","number"]];
+const B=["water","toilets","electricity","internet","library","computer_lab","playground"];let S=[],cur=null;
+$("#fm").innerHTML=F.map(f=>`<div><label>${f[1]}</label><input id="f_${f[0]}" type="${f[2]}"></div>`).join("")+`<div><label>Infrastructure condition</label><select id="f_condition"><option>Good</option><option>Fair</option><option>Poor</option><option>Critical</option></select></div>`+B.map(b=>`<div><label>${b.replace("_"," ")}</label><select id="f_${b}"><option value=1>Available</option><option value=0>Not available</option></select></div>`).join("");
+async function load(){S=await api("/api/schools");const ds=[...new Set(S.map(s=>s.district))];$("#df").innerHTML='<option value="">All districts</option>'+ds.map(d=>`<option>${d}</option>`).join("");draw()}
+function draw(){const d=$("#df").value;table("#t",["code","name","district","students","teachers","condition","attendance","is_sample","id"],S.filter(s=>!d||s.district==d),{is_sample:v=>v?"Sample":"User",id:(v)=>`<a class="btn s g" href="/schools/${v}" style="text-decoration:none">View</a> <button class="btn s" onclick="edit(${v})">Edit</button> <button class="btn s r" onclick="del(${v})">Delete</button>`})}
+$("#df").onchange=draw;
+function edit(i){cur=i||null;const s=S.find(x=>x.id==i)||{condition:"Fair",water:1,toilets:1,electricity:1,damaged_pct:0,attendance:80,performance:60,budget:0,students:0,teachers:1,classrooms:1};
+ [...F.map(f=>f[0]),"condition",...B].forEach(k=>$("#f_"+k).value=s[k]??"");$("#mt").textContent=i?"Edit school":"Add school";$("#m").classList.add("on")}
+async function save(){const d={};[...F.map(f=>f[0]),"condition",...B].forEach(k=>d[k]=$("#f_"+k).value);
+ await api(cur?"/api/schools/"+cur:"/api/schools",{method:cur?"PUT":"POST",body:d});toast("School saved");$("#m").classList.remove("on");load()}
+async function del(i){if(!confirm("Delete this school and its records?"))return;await api("/api/schools/"+i,{method:"DELETE"});toast("Deleted");load()}
+$("#imp").onchange=async e=>{const fd=new FormData();fd.append("file",e.target.files[0]);const r=await api("/api/schools/import",{method:"POST",body:fd});toast(`Imported ${r.imported}`+(r.errors.length?`, ${r.errors.length} skipped`:""),r.errors.length?"err":"ok");load()};
+load();</script>{% endblock %}

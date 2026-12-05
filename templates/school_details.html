@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block title %}School Profile{% endblock %}{% block c %}<div id="p"><div class="empty">Loading…</div></div>{% endblock %}
+{% block js %}<script>(async()=>{const s=await api("/api/schools/{{i}}");const y=v=>v?"✅":"❌";
+$("#p").innerHTML=`<div class="card"><h3>${s.name} (${s.code}) — ${s.district}</h3><p>Students ${s.students} • Teachers ${s.teachers} • Classrooms ${s.classrooms} (${s.damaged_pct}% damaged) • Attendance ${s.attendance}% • Performance ${s.performance}% • Condition ${s.condition} • Budget ${inr(s.budget)}</p>
+<p>Water ${y(s.water)} Toilets ${y(s.toilets)} Electricity ${y(s.electricity)} Internet ${y(s.internet)} Library ${y(s.library)} Computer lab ${y(s.computer_lab)} Playground ${y(s.playground)}</p></div>
+<div class="card"><h3>AI findings</h3><div id="r"></div></div><div class="card"><h3>Suggested action plan</h3>${s.plan.map(p=>`<p>• ${p.step} — <b>${p.timeline}</b></p>`).join("")||'<div class="empty">Run AI analysis to generate a plan</div>'}</div>
+<div class="card"><h3>Subject performance</h3>${s.subjects.map(x=>`<p>${x.subject}: ${x.avg_marks}%</p>`).join("")}</div>`;
+if(s.recs.length)recRows("#r",s.recs.map(r=>({...r,school:s.name})));else $("#r").innerHTML='<div class="empty">No recommendations yet</div>'})();</script>{% endblock %}

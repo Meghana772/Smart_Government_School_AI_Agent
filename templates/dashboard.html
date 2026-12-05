@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block title %}Dashboard{% endblock %}{% block c %}
+<div class="grid k4" id="kpis"><div class="empty">Loading…</div></div><br>
+<div class="grid g2"><div class="card"><h3>School performance (avg marks %)</h3><canvas id="c1"></canvas></div><div class="card"><h3>Infrastructure condition</h3><canvas id="c2"></canvas></div>
+<div class="card"><h3>Attendance trend (%)</h3><canvas id="c3"></canvas></div><div class="card"><h3>Budget by district</h3><canvas id="c4"></canvas></div></div>
+<div class="card"><h3>District comparison</h3><div id="dist"></div></div>
+<div class="grid g2"><div class="card"><h3>🚨 Critical alerts</h3><div id="al"></div></div><div class="card"><h3>Recent AI recommendations</h3><div id="rc"></div></div></div>
+{% endblock %}{% block js %}<script src="/static/js/dashboard.js"></script>{% endblock %}

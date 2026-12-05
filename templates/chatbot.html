@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% block title %}SchoolAI Assistant{% endblock %}{% block c %}
+<div class="card"><div class="chat" id="ch"><div class="m b">Hi! I'm SchoolAI Assistant. I answer from the live database and decision engine.</div></div>
+<div class="bar" style="margin-top:10px;flex-wrap:nowrap"><input id="in" placeholder="Ask a question…" style="flex:1"><button class="btn t" id="go">Send</button></div>
+<div class="bar">{% for s in ["Which schools need immediate development?","Which school has the lowest attendance?","Where should the available budget be allocated?","Which schools require additional teachers?","What are the major infrastructure problems?","Generate a development plan for Government Higher Primary School A"] %}<button class="btn s g" onclick="ask(this.textContent)">{{s}}</button>{% endfor %}</div></div>{% endblock %}
+{% block js %}<script src="/static/js/chatbot.js"></script>{% endblock %}
